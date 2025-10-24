@@ -1,8 +1,6 @@
 package com.human.jdbc_ex.DAO;
 
 import com.human.jdbc_ex.DTO.Equipment;
-import com.human.jdbc_ex.DTO.Lot;
-import com.human.jdbc_ex.DTO.Process;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -19,7 +17,8 @@ import java.util.List;
 public class EquipmentDao {
     private final JdbcTemplate jdbcTemplate;
 
-    public List<Equipment> EquipmentList() {
+    // 전체 설비 조회
+    public List<Equipment> equipmentList() {
         String query = "SELECT * FROM equipment";
         return jdbcTemplate.query(query, new EquipmentRowMapper());
     }
@@ -30,15 +29,63 @@ public class EquipmentDao {
         Equipment equipment = null;
         try {
             equipment = jdbcTemplate.queryForObject(query, new EquipmentRowMapper(), equipmentId);
-
         } catch (Exception e) {
-            log.error("LOT 검색 실패 : {}", e.getMessage());
+            log.error("설비 검색 실패 : {}", e.getMessage());
         }
         return equipment;
     }
 
-    private static class EquipmentRowMapper implements RowMapper<Equipment> {
+    // 설비 등록
+    public boolean insertEquipment(Equipment equipment) {
+        int result = 0;
+        String query = "INSERT INTO equipment (equipment_id, equipment_name, equipment_type, location, status) VALUES (?, ?, ?, ?, ?)";
+        try {
+            result = jdbcTemplate.update(
+                    query,
+                    equipment.getEquipmentId(),
+                    equipment.getEquipmentName(),
+                    equipment.getEquipmentType(),
+                    equipment.getLocation(),
+                    equipment.getStatus()
+            );
+        } catch (Exception e) {
+            log.error("설비 등록 실패 : {}", e.getMessage());
+        }
+        return result > 0;
+    }
 
+    // 설비 수정
+    public boolean updateEquipment(Equipment equipment) {
+        int result = 0;
+        String query = "UPDATE equipment SET equipment_name = ?, equipment_type = ?, location = ?, status = ? WHERE equipment_id = ?";
+        try {
+            result = jdbcTemplate.update(
+                    query,
+                    equipment.getEquipmentName(),
+                    equipment.getEquipmentType(),
+                    equipment.getLocation(),
+                    equipment.getStatus(),
+                    equipment.getEquipmentId()
+            );
+        } catch (Exception e) {
+            log.error("설비 수정 실패 : {}", e.getMessage());
+        }
+        return result > 0;
+    }
+
+    // 설비 삭제
+    public boolean deleteEquipment(String equipmentId) {
+        int result = 0;
+        String query = "DELETE FROM equipment WHERE equipment_id = ?";
+        try {
+            result = jdbcTemplate.update(query, equipmentId);
+        } catch (Exception e) {
+            log.error("설비 삭제 실패 : {}", e.getMessage());
+        }
+        return result > 0;
+    }
+
+    private static class EquipmentRowMapper implements RowMapper<Equipment> {
         @Override
         public Equipment mapRow(ResultSet rs, int rowNum) throws SQLException {
             return new Equipment(

@@ -10,13 +10,13 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.InputMismatchException;
-import java.util.List;
 import java.util.Scanner;
 
 @Component
 @RequiredArgsConstructor
 public class ConsoleRunner implements CommandLineRunner {
     private final Scanner sc = new Scanner(System.in);
+    private final ProductDao productDao;
     private final EquipmentDao equipmentDao;
     private final OperatorDao operatorDao;
     private final EquipmentOperatorDao equipmentOperatorDao;
@@ -67,14 +67,15 @@ public class ConsoleRunner implements CommandLineRunner {
     private void viewAll() {
 
         while (true){
-            System.out.println("[1]전체설비보기");
-            System.out.println("[2]전체작업자보기");
-            System.out.println("[3]가용한 설비&작업자 쌍 보기");
-            System.out.println("[4]전체작업지시보기");
-            System.out.println("[5]전체공정보기");
-            System.out.println("[6]전체LOT보기");
-            System.out.println("[7]전체재고보기");
-            System.out.println("[8]뒤로가기");
+            System.out.println("[1]전체제품보기");
+            System.out.println("[2]전체설비보기");
+            System.out.println("[3]전체작업자보기");
+            System.out.println("[4]가용한 설비&작업자 쌍 보기");
+            System.out.println("[5]전체작업지시보기");
+            System.out.println("[6]전체공정보기");
+            System.out.println("[7]전체LOT보기");
+            System.out.println("[8]전체재고보기");
+            System.out.println("[9]뒤로가기");
 
             int sel;
             try {
@@ -85,49 +86,56 @@ public class ConsoleRunner implements CommandLineRunner {
             }
 
             switch (sel) {
+
                 case 1:
-                    System.out.println("=====전체설비목록=====");
-                    for(Equipment e : equipmentDao.EquipmentList())
+                    System.out.println("=====전체제품목록=====");
+                    for(Product e : productDao.productList())
                         System.out.println(e);
                     System.out.println("====================");
                     break;
                 case 2:
+                    System.out.println("=====전체설비목록=====");
+                    for(Equipment e : equipmentDao.equipmentList())
+                        System.out.println(e);
+                    System.out.println("====================");
+                    break;
+                case 3:
                     System.out.println("=====전체작업자목록=====");
                     for(Operator e : operatorDao.operatorList())
                         System.out.println(e);
                     System.out.println("====================");
                     break;
-                case 3:
+                case 4:
                     System.out.println("=====가용설비&작업자=====");
                     for(EquipmentOperator e : equipmentOperatorDao.equipmentOperatorList())
                         System.out.println(e);
                     System.out.println("====================");
                     break;
-                case 4:
+                case 5:
                     System.out.println("====전체작업지시목록====");
                     for(WorkOrder e : workOrderDao.workOrderList())
                         System.out.println(e);
                     System.out.println("====================");
                     break;
-                case 5:
+                case 6:
                     System.out.println("======전체공정목록======");
                     for(Process e : processDao.processList())
                         System.out.println(e);
                     System.out.println("====================");
                     break;
-                case 6:
+                case 7:
                     System.out.println("======전체LOT목록======");
                     for(Lot e : lotDao.lotList())
                         System.out.println(e);
                     System.out.println("====================");
                     break;
-                case 7:
+                case 8:
                     System.out.println("======전체재고목록======");
                     for(Inventory e : inventoryDao.inventoryList())
                         System.out.println(e);
                     System.out.println("====================");
                     break;
-                case 8:
+                case 9:
                     System.out.println("메인 메뉴로 돌아갑니다");
                     return;
                 default:
@@ -171,11 +179,14 @@ public class ConsoleRunner implements CommandLineRunner {
     private void insert() {
 
         while (true) {
-            System.out.println("[1]새 작업지시");
-            System.out.println("[2]새 공정");
-            System.out.println("[3]새 LOT기록");
-            System.out.println("[4]새 재고");
-            System.out.println("[5]뒤로가기");
+            System.out.println("[1]새 제품");
+            System.out.println("[2]새 설비");
+            System.out.println("[3]새 작업자");
+            System.out.println("[4]새 작업지시");
+            System.out.println("[5]새 공정");
+            System.out.println("[6]새 LOT기록");
+            System.out.println("[7]새 재고");
+            System.out.println("[8]뒤로가기");
 
             int sel;
             try {
@@ -186,11 +197,14 @@ public class ConsoleRunner implements CommandLineRunner {
             }
 
             switch (sel) {
-                case 1: insertWorkOrder(); break;
-                case 2: insertProcess(); break;
-                case 3: insertLot(); break;
-                case 4: insertInventory(); break;
-                case 5:
+                case 1: insertProduct(); break;
+                case 2: insertEquipment(); break;
+                case 3: insertOperator(); break;
+                case 4: insertWorkOrder(); break;
+                case 5: insertProcess(); break;
+                case 6: insertLot(); break;
+                case 7: insertInventory(); break;
+                case 8:
                     System.out.println("메인 메뉴로 돌아갑니다");
                     return;
                 default:
@@ -201,28 +215,33 @@ public class ConsoleRunner implements CommandLineRunner {
     }
 
     private void update() {
-
         while (true) {
-            System.out.println("[1]작업지시 수정");
-            System.out.println("[2]공정 수정");
-            System.out.println("[3]LOT기록 수정");
-            System.out.println("[4]재고 수정");
-            System.out.println("[5]뒤로가기");
+            System.out.println("[1]제품 수정");
+            System.out.println("[2]설비 수정");
+            System.out.println("[3]작업자 수정");
+            System.out.println("[4]작업지시 수정");
+            System.out.println("[5]공정 수정");
+            System.out.println("[6]LOT기록 수정");
+            System.out.println("[7]재고 수정");
+            System.out.println("[8]뒤로가기");
 
             int sel;
             try {
                 sel = sc.nextInt();
             } catch (InputMismatchException e) {
-                System.out.println();
-                return;
+                sc.nextLine();
+                continue;
             }
 
             switch (sel) {
-                case 1: updateWorkOrder(); break;
-                case 2: updateProcess(); break;
-                case 3: updateLot(); break;
-                case 4: updateInventory(); break;
-                case 5:
+                case 1: updateProduct(); break;
+                case 2: updateEquipment(); break;
+                case 3: updateOperator(); break;
+                case 4: updateWorkOrder(); break;
+                case 5: updateProcess(); break;
+                case 6: updateLot(); break;
+                case 7: updateInventory(); break;
+                case 8:
                     System.out.println("메인 메뉴로 돌아갑니다");
                     return;
                 default:
@@ -233,28 +252,33 @@ public class ConsoleRunner implements CommandLineRunner {
     }
 
     private void delete() {
-
         while (true) {
-            System.out.println("[1]작업지시 삭제");
-            System.out.println("[2]공정 삭제");
-            System.out.println("[3]LOT기록 삭제");
-            System.out.println("[4]재고 삭제");
-            System.out.println("[5]뒤로가기");
+            System.out.println("[1]제품 삭제");
+            System.out.println("[2]설비 삭제");
+            System.out.println("[3]작업자 삭제");
+            System.out.println("[4]작업지시 삭제");
+            System.out.println("[5]공정 삭제");
+            System.out.println("[6]LOT기록 삭제");
+            System.out.println("[7]재고 삭제");
+            System.out.println("[8]뒤로가기");
 
             int sel;
             try {
                 sel = sc.nextInt();
             } catch (InputMismatchException e) {
-                System.out.println();
-                return;
+                sc.nextLine();
+                continue;
             }
 
             switch (sel) {
-                case 1: deleteWorkOrder(); break;
-                case 2: deleteProcess(); break;
-                case 3: deleteLot(); break;
-                case 4: deleteInventory(); break;
-                case 5:
+                case 1: deleteProduct(); break;
+                case 2: deleteEquipment(); break;
+                case 3: deleteOperator(); break;
+                case 4: deleteWorkOrder(); break;
+                case 5: deleteProcess(); break;
+                case 6: deleteLot(); break;
+                case 7: deleteInventory(); break;
+                case 8:
                     System.out.println("메인 메뉴로 돌아갑니다");
                     return;
                 default:
@@ -312,6 +336,57 @@ public class ConsoleRunner implements CommandLineRunner {
             else System.out.println("공정이 존재하지 않습니다");
         }
         else System.out.println("Lot가 존재하지 않습니다");
+    }
+
+    private void insertProduct() {
+        System.out.println("============ 제품정보 신규 등록 =============");
+        System.out.print("제품ID: ");
+        sc.nextLine();
+        String productId = sc.nextLine();
+        System.out.print("제품명: ");
+        String productName = sc.nextLine();
+        System.out.print("제품타입: ");
+        String productType = sc.nextLine();
+
+        Product product = new Product(productId, productName, productType);
+        boolean isSuccess = productDao.insertProduct(product);
+        System.out.println("제품정보 입력 : " + (isSuccess ? "성공" : "실패"));
+    }
+
+    private void insertEquipment() {
+        System.out.println("============ 설비정보 신규 등록 =============");
+        System.out.print("설비ID: ");
+        sc.nextLine();
+        String equipmentId = sc.nextLine();
+        System.out.print("설비명: ");
+        String equipmentName = sc.nextLine();
+        System.out.print("설비유형: ");
+        String equipmentType = sc.nextLine();
+        System.out.print("저장위치: ");
+        String location = sc.nextLine();
+        System.out.print("상태: ");
+        String status = sc.nextLine();
+
+        Equipment equipment = new Equipment(equipmentId, equipmentName, equipmentType, location, status);
+        boolean isSuccess = equipmentDao.insertEquipment(equipment);
+        System.out.println("설비정보 입력 : " + (isSuccess ? "성공" : "실패"));
+    }
+
+    private void insertOperator() {
+        System.out.println("============ 작업자정보 신규 등록 =============");
+        System.out.print("작업자ID: ");
+        sc.nextLine();
+        String operatorId = sc.nextLine();
+        System.out.print("작업자명: ");
+        String operatorName = sc.nextLine();
+        System.out.print("부서: ");
+        String department = sc.nextLine();
+        System.out.print("역할: ");
+        String role = sc.nextLine();
+
+        Operator operator = new Operator(operatorId, operatorName, department, role);
+        boolean isSuccess = operatorDao.insertOperator(operator);
+        System.out.println("작업자정보 입력 : " + (isSuccess ? "성공" : "실패"));
     }
 
     private void insertWorkOrder() {
@@ -465,6 +540,57 @@ public class ConsoleRunner implements CommandLineRunner {
         Inventory inventory = new Inventory(inventory_id,product_id,lot_no,quantity,unit,location,status,last_update,remarks);
         boolean isSuccess = inventoryDao.insertInventory(inventory);
         System.out.println("재고정보 입력 : " + (isSuccess ? "성공" : "실패"));
+    }
+
+    private void updateProduct() {
+        System.out.println("============ 제품정보 수정 =============");
+        System.out.print("수정할 제품ID: ");
+        sc.nextLine();
+        String productId = sc.nextLine();
+        System.out.print("새 제품명: ");
+        String productName = sc.nextLine();
+        System.out.print("새 제품타입: ");
+        String productType = sc.nextLine();
+
+        Product product = new Product(productId, productName, productType);
+        boolean isSuccess = productDao.updateProduct(product);
+        System.out.println("제품정보 수정 " + (isSuccess ? "성공" : "실패"));
+    }
+
+    private void updateEquipment() {
+        System.out.println("============ 설비정보 수정 =============");
+        System.out.print("수정할 설비ID: ");
+        sc.nextLine();
+        String equipmentId = sc.nextLine();
+        System.out.print("새 설비명: ");
+        String equipmentName = sc.nextLine();
+        System.out.print("새 설비유형: ");
+        String equipmentType = sc.nextLine();
+        System.out.print("새 저장위치: ");
+        String location = sc.nextLine();
+        System.out.print("새 상태: ");
+        String status = sc.nextLine();
+
+        Equipment equipment = new Equipment(equipmentId, equipmentName, equipmentType, location, status);
+        boolean isSuccess = equipmentDao.updateEquipment(equipment);
+        System.out.println("설비정보 수정 " + (isSuccess ? "성공" : "실패"));
+    }
+
+    private void updateOperator() {
+        System.out.println("============ 작업자정보 수정 =============");
+        System.out.print("수정할 작업자ID: ");
+        sc.nextLine();
+        String operatorId = sc.nextLine();
+        System.out.print("새 작업자명: ");
+        String operatorName = sc.nextLine();
+        System.out.print("새 부서: ");
+        String department = sc.nextLine();
+        System.out.print("새 역할: ");
+        String role = sc.nextLine();
+
+        Operator operator = new Operator(operatorId, operatorName, department, role);
+        boolean isSuccess = operatorDao.updateOperator(operator);
+        System.out.println("작업자정보 수정 " + (isSuccess ? "성공" : "실패"));
     }
 
     private void updateWorkOrder() {
@@ -626,6 +752,36 @@ public class ConsoleRunner implements CommandLineRunner {
         System.out.println(" 재고정보 수정 " + (isSuccess ? "성공" : "실패"));
     }
 
+    private void deleteProduct() {
+        System.out.println("============ 제품정보 삭제 =============");
+        System.out.print("삭제할 제품ID 입력: ");
+        sc.nextLine();
+        String productId = sc.nextLine();
+
+        boolean isSuccess = productDao.deleteProduct(productId);
+        System.out.println("제품정보 삭제 " + (isSuccess ? "성공 " : "실패 "));
+    }
+
+    private void deleteEquipment() {
+        System.out.println("============ 설비정보 삭제 =============");
+        System.out.print("삭제할 설비ID 입력: ");
+        sc.nextLine();
+        String equipmentId = sc.nextLine();
+
+        boolean isSuccess = equipmentDao.deleteEquipment(equipmentId);
+        System.out.println("설비정보 삭제 " + (isSuccess ? "성공 " : "실패 "));
+    }
+
+    private void deleteOperator() {
+        System.out.println("============ 작업자정보 삭제 =============");
+        System.out.print("삭제할 작업자ID 입력: ");
+        sc.nextLine();
+        String operatorId = sc.nextLine();
+
+        boolean isSuccess = operatorDao.deleteOperator(operatorId);
+        System.out.println("작업자정보 삭제 " + (isSuccess ? "성공 " : "실패 "));
+    }
+
     private void deleteWorkOrder() {
         System.out.println("============ 작업 정보 삭제 =============");
         System.out.print("삭제할 작업지시번호 입력: ");
@@ -649,9 +805,9 @@ public class ConsoleRunner implements CommandLineRunner {
         System.out.println("============ LOT정보 삭제 =============");
         System.out.print("LOT 입력: ");
         sc.nextLine();
-        String lotno = sc.nextLine();
+        String lotNo = sc.nextLine();
 
-        boolean isSuccess = lotDao.deleteLot(lotno);
+        boolean isSuccess = lotDao.deleteLot(lotNo);
         System.out.println("LOT정보 삭제 " + (isSuccess ? "성공 " : "실패 "));
     }
 
