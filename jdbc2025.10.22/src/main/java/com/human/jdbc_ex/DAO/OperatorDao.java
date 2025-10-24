@@ -22,6 +22,19 @@ public class OperatorDao {
         return jdbcTemplate.query(query, new OperatorRowMapper());
     }
 
+    // 작업자 검색
+    public Operator searchOperator(String operatorId) {
+        String query = "SELECT * FROM operator WHERE operator_id = ?";
+        Operator operator = null;
+        try {
+            operator = jdbcTemplate.queryForObject(query, new OperatorRowMapper(), operatorId);
+
+        } catch (Exception e) {
+            log.error("LOT 검색 실패 : {}", e.getMessage());
+        }
+        return operator;
+    }
+
     private static class OperatorRowMapper implements RowMapper<Operator> {
 
         @Override

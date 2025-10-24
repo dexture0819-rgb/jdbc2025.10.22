@@ -28,10 +28,10 @@ public class ProcessDao {
 
     // 공정 검색
     public Process searchProcess(int processId) {
-        String query = "SELECT * FROM process WHERE processId = ?";
+        String query = "SELECT * FROM process WHERE process_id = ?";
         Process process = null;
         try {
-            process =  jdbcTemplate.queryForObject(query, new Object[] {processId}, new ProcessDao.ProcessRowMapper());
+            process = jdbcTemplate.queryForObject(query, new ProcessRowMapper(), processId);
 
         } catch (Exception e) {
             log.error("LOT 검색 실패 : {}", e.getMessage());

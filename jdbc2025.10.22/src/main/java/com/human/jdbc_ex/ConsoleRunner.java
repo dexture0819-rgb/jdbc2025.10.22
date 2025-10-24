@@ -153,12 +153,14 @@ public class ConsoleRunner implements CommandLineRunner {
             }
 
             switch (sel) {
-                case 1:
-                    Lot lot = lotDao.searchLot(sc.next());
-                    if (lot != null) {
-                        System.out.println("======공정검색결과======");
-                        System.out.println(processDao.searchProcess(lot.getProcessId()));
-                    }
+                case 1: searchProcessByLot(); break;
+                case 2: searchEquipmentByLot(); break;
+                case 3: searchOperatorByLot(); break;
+                case 4:
+                    System.out.println("메인 메뉴로 돌아갑니다");
+                    return;
+                default:
+                    System.out.println("메뉴 중에서 선택해주세요");
             }
         }
     }
@@ -181,10 +183,10 @@ public class ConsoleRunner implements CommandLineRunner {
             }
 
             switch (sel) {
-                case 1: workOrderInsert(); break;
-                case 2: processInsert(); break;
-                case 3: lotInsert(); break;
-                case 4: inventoryInsert(); break;
+                case 1: insertWorkOrder(); break;
+                case 2: insertProcess(); break;
+                case 3: insertLot(); break;
+                case 4: insertInventory(); break;
                 case 5:
                     System.out.println("메인 메뉴로 돌아갑니다");
                     return;
@@ -212,10 +214,10 @@ public class ConsoleRunner implements CommandLineRunner {
             }
 
             switch (sel) {
-                case 1: workOrderUpdate(); break;
-                case 2: processUpdate(); break;
-                case 3: lotUpdate(); break;
-                case 4: inventoryUpdate(); break;
+                case 1: updateWorkOrder(); break;
+                case 2: updateProcess(); break;
+                case 3: updateLot(); break;
+                case 4: updateInventory(); break;
                 case 5:
                     System.out.println("메인 메뉴로 돌아갑니다");
                     return;
@@ -243,10 +245,10 @@ public class ConsoleRunner implements CommandLineRunner {
             }
 
             switch (sel) {
-                case 1: workOrderDelete(); break;
-                case 2: processDelete(); break;
-                case 3: lotDelete(); break;
-                case 4: inventoryDelete(); break;
+                case 1: deleteWorkOrder(); break;
+                case 2: deleteProcess(); break;
+                case 3: deleteLot(); break;
+                case 4: deleteInventory(); break;
                 case 5:
                     System.out.println("메인 메뉴로 돌아갑니다");
                     return;
@@ -256,7 +258,57 @@ public class ConsoleRunner implements CommandLineRunner {
         }
     }
 
-    private void workOrderInsert() {
+    private void searchProcessByLot() {
+        System.out.print("Lot ID : ");
+        Lot lot = lotDao.searchLot(sc.next());
+        if (lot != null) {
+            Process process = processDao.searchProcess(lot.getProcessId());
+            if (process != null) {
+                System.out.println("======공정검색결과======");
+                System.out.println(process);
+            }
+            else System.out.println("공정이 존재하지 않습니다");
+        }
+        else System.out.println("Lot가 존재하지 않습니다");
+    }
+
+    private void searchEquipmentByLot() {
+        System.out.print("Lot ID : ");
+        Lot lot = lotDao.searchLot(sc.next());
+        if (lot != null) {
+            Process process = processDao.searchProcess(lot.getProcessId());
+            if (process != null) {
+                Equipment equipment = equipmentDao.searchEquipment(process.getEquipmentId());
+                if (equipment != null) {
+                    System.out.println("======설비검색결과======");
+                    System.out.println(equipment);
+                }
+                else System.out.println("설비가 존재하지 않습니다");
+            }
+            else System.out.println("공정이 존재하지 않습니다");
+        }
+        else System.out.println("Lot가 존재하지 않습니다");
+    }
+
+    private void searchOperatorByLot() {
+        System.out.print("Lot ID : ");
+        Lot lot = lotDao.searchLot(sc.next());
+        if (lot != null) {
+            Process process = processDao.searchProcess(lot.getProcessId());
+            if (process != null) {
+                Operator operator = operatorDao.searchOperator(process.getOperatorId());
+                if (operator != null) {
+                    System.out.println("=====작업자검색결과=====");
+                    System.out.println(operator);
+                }
+                else System.out.println("작업자가 존재하지 않습니다");
+            }
+            else System.out.println("공정이 존재하지 않습니다");
+        }
+        else System.out.println("Lot가 존재하지 않습니다");
+    }
+
+    private void insertWorkOrder() {
         System.out.println("============ 작업지시정보 신규 등록 =============");
         System.out.print("작업지시ID : ");
         sc.nextLine();
@@ -304,7 +356,112 @@ public class ConsoleRunner implements CommandLineRunner {
         System.out.println("정보 입력 : " + (isSuccess ? "성공" : "실패"));
     }
 
-    private void workOrderUpdate() {
+    private void insertProcess() {
+        System.out.println("============ 공정정보 신규 등록 =============");
+        System.out.print("공정ID : ");
+        int process_id = sc.nextInt();
+        sc.nextLine();
+        System.out.print("제품ID : ");
+        String product_id = sc.nextLine();
+        System.out.print("작업지시ID : ");
+        String work_order_id = sc.nextLine();
+        System.out.print("작업자ID : ");
+        String operator_id = sc.nextLine();
+        System.out.print("설비ID : ");
+        String equipment_id = sc.nextLine();
+
+        // 날짜 포맷 정의
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+        // 공정시작일 입력
+        LocalDateTime start_time = null;
+        while (start_time == null) {
+            try {
+                System.out.print("공정 시작일자 (예: 2025-10-23 14:30): ");
+                String orderDateStr = sc.nextLine();
+                start_time = LocalDateTime.parse(orderDateStr, formatter);
+            } catch (Exception e) {
+                System.out.println("날짜 형식이 잘못되었습니다. 다시 입력해주세요.");
+            }
+        }
+        // 공정종료일 입력
+        LocalDateTime end_time = null;
+        while (end_time == null) {
+            try {
+                System.out.print("공장 종료일자 (예: 2025-10-30 18:00): ");
+                String dueDateStr = sc.nextLine();
+                end_time = LocalDateTime.parse(dueDateStr, formatter);
+            } catch (Exception e) {
+                System.out.println("날짜 형식이 잘못되었습니다. 다시 입력해주세요.");
+            }
+        }
+        System.out.print("공정 종류 : ");
+        String process_type = sc.nextLine();
+
+        // WorkOrder 객체 생성 후 DB에 등록
+        Process process = new Process(process_id,product_id,work_order_id,operator_id,equipment_id,start_time,end_time,process_type);
+        boolean isSuccess = processDao.insertProcess(process);
+        System.out.println("정보 입력 : " + (isSuccess ? "성공" : "실패"));
+    }
+
+    private void insertLot() {
+        System.out.println("============ LOT 신규 등록 =============");
+        System.out.print("제조 단위 ID: ");
+        sc.nextLine();
+        String lot_no = sc.nextLine();
+        System.out.print("제품ID : ");
+        String product_id = sc.nextLine();
+        System.out.print("공정ID : ");
+        int process_id = sc.nextInt();
+
+
+        // WorkOrder 객체 생성 후 DB에 등록
+        Lot lot = new Lot(lot_no,product_id,process_id);
+        boolean isSuccess = lotDao.insertLot(lot);
+        System.out.println("LOT정보 입력 : " + (isSuccess ? "성공" : "실패"));
+    }
+
+    private void insertInventory() {
+        System.out.println("============ 재고 신규 등록 =============");
+        System.out.print("재고 ID: ");
+        sc.nextLine();
+        String inventory_id = sc.nextLine();
+        System.out.print("제품ID : ");
+        String product_id = sc.nextLine();
+        System.out.print("LOT 번호 : ");
+        String lot_no = sc.nextLine();
+        System.out.print("수량 : ");
+        int quantity = sc.nextInt();
+        System.out.print("단위 : ");
+        sc.nextInt();
+        String unit = sc.nextLine();
+        System.out.print("저장 위치 : ");
+        String location = sc.nextLine();
+        System.out.print("재고 상태 : ");
+        String status = sc.nextLine();
+        System.out.print("비고 : ");
+        String remarks = sc.nextLine();
+
+        // 날짜 포맷 정의
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+        // 업데이트 날짜 입력
+        LocalDateTime last_update = null;
+        while (last_update == null) {
+            try {
+                System.out.print("마지막 업데이트 (예: 2025-10-23 14:30): ");
+                String orderDateStr = sc.nextLine();
+                last_update = LocalDateTime.parse(orderDateStr, formatter);
+            } catch (Exception e) {
+                System.out.println("날짜 형식이 잘못되었습니다. 다시 입력해주세요.");
+            }
+        }
+
+        // WorkOrder 객체 생성 후 DB에 등록
+        Inventory inventory = new Inventory(inventory_id,product_id,lot_no,quantity,unit,location,status,last_update,remarks);
+        boolean isSuccess = inventoryDao.insertInventory(inventory);
+        System.out.println("재고정보 입력 : " + (isSuccess ? "성공" : "실패"));
+    }
+
+    private void updateWorkOrder() {
         System.out.println("============ 작업지시 정보 수정 =============");
         System.out.print("수정할 작업지시 ID 입력: ");
         sc.nextLine();
@@ -354,64 +511,7 @@ public class ConsoleRunner implements CommandLineRunner {
         System.out.println("작업지시 정보 수정 " + (isSuccess ? "성공" : "실패"));
     }
 
-    private void workOrderDelete() {
-        System.out.println("============ 작업 정보 삭제 =============");
-        System.out.print("삭제할 작업지시번호 입력: ");
-        sc.nextLine();
-        String workOrderId = sc.nextLine();
-
-        boolean isSuccess = workOrderDao.deleteWorkOrder(workOrderId);
-        System.out.println("작업 정보 삭제 " + (isSuccess ? "성공 " : "실패 "));
-    }
-
-    private void processInsert() {
-        System.out.println("============ 공정정보 신규 등록 =============");
-        System.out.print("공정ID : ");
-        int process_id = sc.nextInt();
-        sc.nextLine();
-        System.out.print("제품ID : ");
-        String product_id = sc.nextLine();
-        System.out.print("작업지시ID : ");
-        String work_order_id = sc.nextLine();
-        System.out.print("작업자ID : ");
-        String operator_id = sc.nextLine();
-        System.out.print("설비ID : ");
-        String equipment_id = sc.nextLine();
-
-        // 날짜 포맷 정의
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-        // 공정시작일 입력
-        LocalDateTime start_time = null;
-        while (start_time == null) {
-            try {
-                System.out.print("공정 시작일자 (예: 2025-10-23 14:30): ");
-                String orderDateStr = sc.nextLine();
-                start_time = LocalDateTime.parse(orderDateStr, formatter);
-            } catch (Exception e) {
-                System.out.println("날짜 형식이 잘못되었습니다. 다시 입력해주세요.");
-            }
-        }
-        // 공정종료일 입력
-        LocalDateTime end_time = null;
-        while (end_time == null) {
-            try {
-                System.out.print("공장 종료일자 (예: 2025-10-30 18:00): ");
-                String dueDateStr = sc.nextLine();
-                end_time = LocalDateTime.parse(dueDateStr, formatter);
-            } catch (Exception e) {
-                System.out.println("날짜 형식이 잘못되었습니다. 다시 입력해주세요.");
-            }
-        }
-        System.out.print("공정 종류 : ");
-        String process_type = sc.nextLine();
-
-        // WorkOrder 객체 생성 후 DB에 등록
-        Process process = new Process(process_id,product_id,work_order_id,operator_id,equipment_id,start_time,end_time,process_type);
-        boolean isSuccess = processDao.insertProcess(process);
-        System.out.println("정보 입력 : " + (isSuccess ? "성공" : "실패"));
-    }
-
-    private void processUpdate() {
+    private void updateProcess() {
         System.out.println("============ 공정 정보 수정 =============");
 
         System.out.print("수정할 공정 ID 입력: ");
@@ -461,33 +561,7 @@ public class ConsoleRunner implements CommandLineRunner {
         System.out.println("공정 정보 수정 " + (isSuccess ? "성공" : "실패"));
     }
 
-    private void processDelete() {
-        System.out.println("============  공정정보 삭제 =============");
-        System.out.print("삭제할 공정 입력: ");
-        int processId = sc.nextInt();
-
-        boolean isSuccess = processDao.deleteProcess(processId);
-        System.out.println("공정정보 삭제 " + (isSuccess ? "성공 " : "실패 "));
-    }
-
-    private void lotInsert() {
-        System.out.println("============ LOT 신규 등록 =============");
-        System.out.print("제조 단위 ID: ");
-        sc.nextLine();
-        String lot_no = sc.nextLine();
-        System.out.print("제품ID : ");
-        String product_id = sc.nextLine();
-        System.out.print("공정ID : ");
-        int process_id = sc.nextInt();
-
-
-        // WorkOrder 객체 생성 후 DB에 등록
-        Lot lot = new Lot(lot_no,product_id,process_id);
-        boolean isSuccess = lotDao.insertLot(lot);
-        System.out.println("LOT정보 입력 : " + (isSuccess ? "성공" : "실패"));
-    }
-
-    private void lotUpdate() {
+    private void updateLot() {
         System.out.println("============ LOT 정보 수정 =============");
         System.out.print("수정할 Lot NO 입력: ");
         sc.nextLine();
@@ -505,58 +579,7 @@ public class ConsoleRunner implements CommandLineRunner {
         System.out.println("LOR 정보 수정 " + (isSuccess ? "성공" : "실패"));
     }
 
-    private void lotDelete() {
-        System.out.println("============ LOT정보 삭제 =============");
-        System.out.print("LOT 입력: ");
-        sc.nextLine();
-        String lotno = sc.nextLine();
-
-        boolean isSuccess = lotDao.deleteLot(lotno);
-        System.out.println("LOT정보 삭제 " + (isSuccess ? "성공 " : "실패 "));
-    }
-
-    private void inventoryInsert() {
-        System.out.println("============ 재고 신규 등록 =============");
-        System.out.print("재고 ID: ");
-        sc.nextLine();
-        String inventory_id = sc.nextLine();
-        System.out.print("제품ID : ");
-        String product_id = sc.nextLine();
-        System.out.print("LOT 번호 : ");
-        String lot_no = sc.nextLine();
-        System.out.print("수량 : ");
-        int quantity = sc.nextInt();
-        System.out.print("단위 : ");
-        sc.nextInt();
-        String unit = sc.nextLine();
-        System.out.print("저장 위치 : ");
-        String location = sc.nextLine();
-        System.out.print("재고 상태 : ");
-        String status = sc.nextLine();
-        System.out.print("비고 : ");
-        String remarks = sc.nextLine();
-
-        // 날짜 포맷 정의
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-        // 업데이트 날짜 입력
-        LocalDateTime last_update = null;
-        while (last_update == null) {
-            try {
-                System.out.print("마지막 업데이트 (예: 2025-10-23 14:30): ");
-                String orderDateStr = sc.nextLine();
-                last_update = LocalDateTime.parse(orderDateStr, formatter);
-            } catch (Exception e) {
-                System.out.println("날짜 형식이 잘못되었습니다. 다시 입력해주세요.");
-            }
-        }
-
-        // WorkOrder 객체 생성 후 DB에 등록
-        Inventory inventory = new Inventory(inventory_id,product_id,lot_no,quantity,unit,location,status,last_update,remarks);
-        boolean isSuccess = inventoryDao.insertInventory(inventory);
-        System.out.println("재고정보 입력 : " + (isSuccess ? "성공" : "실패"));
-    }
-
-    private void inventoryUpdate() {
+    private void updateInventory() {
         System.out.println("============  재고정보 수정 =============");
         System.out.print("수정할 재고 ID 입력: ");
         sc.nextLine();
@@ -597,7 +620,36 @@ public class ConsoleRunner implements CommandLineRunner {
         System.out.println(" 재고정보 수정 " + (isSuccess ? "성공" : "실패"));
     }
 
-    private void inventoryDelete() {
+    private void deleteWorkOrder() {
+        System.out.println("============ 작업 정보 삭제 =============");
+        System.out.print("삭제할 작업지시번호 입력: ");
+        sc.nextLine();
+        String workOrderId = sc.nextLine();
+
+        boolean isSuccess = workOrderDao.deleteWorkOrder(workOrderId);
+        System.out.println("작업 정보 삭제 " + (isSuccess ? "성공 " : "실패 "));
+    }
+
+    private void deleteProcess() {
+        System.out.println("============  공정정보 삭제 =============");
+        System.out.print("삭제할 공정 입력: ");
+        int processId = sc.nextInt();
+
+        boolean isSuccess = processDao.deleteProcess(processId);
+        System.out.println("공정정보 삭제 " + (isSuccess ? "성공 " : "실패 "));
+    }
+
+    private void deleteLot() {
+        System.out.println("============ LOT정보 삭제 =============");
+        System.out.print("LOT 입력: ");
+        sc.nextLine();
+        String lotno = sc.nextLine();
+
+        boolean isSuccess = lotDao.deleteLot(lotno);
+        System.out.println("LOT정보 삭제 " + (isSuccess ? "성공 " : "실패 "));
+    }
+
+    private void deleteInventory() {
         System.out.println("============ 재고정보 삭제 =============");
         System.out.print("재고 ID입력: ");
         sc.nextLine();

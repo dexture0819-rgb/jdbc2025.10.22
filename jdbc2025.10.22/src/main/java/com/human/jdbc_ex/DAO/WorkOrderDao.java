@@ -49,10 +49,10 @@ public class WorkOrderDao {
     public boolean updateWorkOrder(WorkOrder workOrder) {
         int result = 0;
         String query = "UPDATE work_order SET product_id = ?," +
-                "order_date = ?," +
-                "due_date = ?," +
-                "quantity = ?" +
-                "WHERE work_order_id = ?";
+                                            "order_date = ?," +
+                                            "due_date = ?," +
+                                            "quantity = ?" +
+                                            "WHERE work_order_id = ?";
         try {
             result = jdbcTemplate.update(
                     query,

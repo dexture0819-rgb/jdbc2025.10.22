@@ -24,6 +24,19 @@ public class EquipmentDao {
         return jdbcTemplate.query(query, new EquipmentRowMapper());
     }
 
+    // 설비 검색
+    public Equipment searchEquipment(String equipmentId) {
+        String query = "SELECT * FROM equipment WHERE equipment_id = ?";
+        Equipment equipment = null;
+        try {
+            equipment = jdbcTemplate.queryForObject(query, new EquipmentRowMapper(), equipmentId);
+
+        } catch (Exception e) {
+            log.error("LOT 검색 실패 : {}", e.getMessage());
+        }
+        return equipment;
+    }
+
     private static class EquipmentRowMapper implements RowMapper<Equipment> {
 
         @Override
