@@ -13,6 +13,8 @@ public class EquipmentOperator {
     private String department;
     private String role;
 
+
+
     @Override
     public String toString() {
         return "EquipmentOperator{" +
