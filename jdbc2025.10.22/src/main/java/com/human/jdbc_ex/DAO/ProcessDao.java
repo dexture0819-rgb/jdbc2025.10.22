@@ -13,6 +13,7 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 @Repository
 @Slf4j
@@ -36,6 +37,8 @@ public class ProcessDao {
         } catch (Exception e) {
             log.error("LOT 검색 실패 : {}", e.getMessage());
         }
+        System.out.println(process);
+        System.out.println(Objects.requireNonNull(process).getEquipmentId());
         return process;
     }
 

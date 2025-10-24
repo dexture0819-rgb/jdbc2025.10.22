@@ -59,6 +59,7 @@ public class ConsoleRunner implements CommandLineRunner {
                     System.out.println("프로그램을 종료합니다"); System.exit(0);
                 default:
                     System.out.println("메뉴 중에서 선택해주세요");
+                    sc.nextLine();
             }
         }
     }
@@ -131,6 +132,7 @@ public class ConsoleRunner implements CommandLineRunner {
                     return;
                 default:
                     System.out.println("메뉴 중에서 선택해주세요");
+                    sc.nextLine();
             }
         }
 
@@ -161,6 +163,7 @@ public class ConsoleRunner implements CommandLineRunner {
                     return;
                 default:
                     System.out.println("메뉴 중에서 선택해주세요");
+                    sc.nextLine();
             }
         }
     }
@@ -192,6 +195,7 @@ public class ConsoleRunner implements CommandLineRunner {
                     return;
                 default:
                     System.out.println("메뉴 중에서 선택해주세요");
+                    sc.nextLine();
             }
         }
     }
@@ -223,6 +227,7 @@ public class ConsoleRunner implements CommandLineRunner {
                     return;
                 default:
                     System.out.println("메뉴 중에서 선택해주세요");
+                    sc.nextLine();
             }
         }
     }
@@ -254,6 +259,7 @@ public class ConsoleRunner implements CommandLineRunner {
                     return;
                 default:
                     System.out.println("메뉴 중에서 선택해주세요");
+                    sc.nextLine();
             }
         }
     }
@@ -432,7 +438,7 @@ public class ConsoleRunner implements CommandLineRunner {
         System.out.print("수량 : ");
         int quantity = sc.nextInt();
         System.out.print("단위 : ");
-        sc.nextInt();
+        sc.nextLine();
         String unit = sc.nextLine();
         System.out.print("저장 위치 : ");
         String location = sc.nextLine();
@@ -590,8 +596,8 @@ public class ConsoleRunner implements CommandLineRunner {
         String lot_no = sc.nextLine();
         System.out.print("수량 : ");
         int quantity = sc.nextInt();
-        System.out.println("단위 : ");
-        sc.nextInt();
+        System.out.print("단위 : ");
+        sc.nextLine();
         String unit = sc.nextLine();
         System.out.print("저장위치 : ");
         String location = sc.nextLine();
